@@ -27,7 +27,7 @@ const renderText = (text) =>
     )
   );
 
-const TerminalModal = () => {
+const ChatbotModal = () => {
   const profile = useApi('profile', fallbackProfile);
   const skills = useApi('skills', fallbackSkills);
   const projects = useApi('projects', fallbackProjects);
@@ -415,4 +415,4 @@ const TerminalModal = () => {
   );
 };
 
-export default TerminalModal;
+export default ChatbotModal;
