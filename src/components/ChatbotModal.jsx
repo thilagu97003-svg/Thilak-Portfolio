@@ -277,9 +277,13 @@ const ChatbotModal = () => {
         }
         @media (max-width: 575.98px) {
           .ai-panel {
-            inset: 0;
-            width: 100%;
-            height: 100%;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: auto;
+            height: auto;
+            max-width: 100vw;
             border-radius: 0;
             border: 0;
           }
@@ -349,7 +353,7 @@ const ChatbotModal = () => {
         <div className="ai-panel" role="dialog" aria-label={`Chat with ${firstName}'s AI assistant`}>
           {/* Header */}
           <div
-            className="d-flex align-items-center gap-3 px-3 py-3"
+            className="d-flex align-items-center gap-3 px-3 py-3 flex-shrink-0"
             style={{ background: '#111a2e', borderBottom: '1px solid rgba(148, 163, 184, 0.2)' }}
           >
             <div
@@ -376,7 +380,12 @@ const ChatbotModal = () => {
           </div>
 
           {/* Messages */}
-          <div ref={bodyRef} className="flex-grow-1 overflow-auto px-3 py-3 d-flex flex-column gap-2" aria-live="polite">
+          <div
+            ref={bodyRef}
+            className="flex-grow-1 overflow-auto px-3 py-3 d-flex flex-column gap-2"
+            style={{ overflowX: 'hidden' }}
+            aria-live="polite"
+          >
             <div
               className="text-light align-self-start"
               style={{ ...bubbleBase, background: 'rgba(148, 163, 184, 0.12)', borderRadius: '16px 16px 16px 4px' }}
@@ -463,7 +472,7 @@ const ChatbotModal = () => {
           </div>
 
           {/* Input */}
-          <div className="px-3 pt-2 pb-3" style={{ borderTop: '1px solid rgba(148, 163, 184, 0.2)', background: '#0b1120' }}>
+          <div className="px-3 pt-2 pb-3 flex-shrink-0" style={{ borderTop: '1px solid rgba(148, 163, 184, 0.2)', background: '#0b1120' }}>
             <div className="d-flex align-items-center gap-2">
               <input
                 ref={inputRef}
@@ -475,6 +484,7 @@ const ChatbotModal = () => {
                 maxLength={MAX_QUESTION}
                 className="ai-input flex-grow-1 text-light"
                 style={{
+                  minWidth: 0,
                   background: '#111a2e',
                   border: '1px solid rgba(148, 163, 184, 0.3)',
                   borderRadius: '999px',
