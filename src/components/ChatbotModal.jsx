@@ -277,16 +277,16 @@ const ChatbotModal = () => {
         }
         @media (max-width: 575.98px) {
           .ai-panel {
-            top: 0;
-            right: 0;
-            bottom: 0;
-            left: 0;
-            width: auto;
-            height: auto;
-            max-width: 100vw;
-            border-radius: 0;
-            border: 0;
-          }
+                top: 0;
+                right: 0;
+                bottom: 0;
+                left: 0;
+                width: auto;
+                height: 100dvh;
+                max-width: 100vw;
+                border-radius: 0;
+                border: 0;
+                }
         }
         .ai-dot { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; display: inline-block; animation: aiDot 1.1s infinite; }
         .ai-dot:nth-child(2) { animation-delay: 0.15s; }
@@ -472,7 +472,7 @@ const ChatbotModal = () => {
           </div>
 
           {/* Input */}
-          <div className="px-3 pt-2 pb-3 flex-shrink-0" style={{ borderTop: '1px solid rgba(148, 163, 184, 0.2)', background: '#0b1120' }}>
+            <div className="px-3 pt-2 flex-shrink-0" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))', borderTop: '1px solid rgba(148, 163, 184, 0.2)', background: '#0b1120' }}>
             <div className="d-flex align-items-center gap-2">
               <input
                 ref={inputRef}
