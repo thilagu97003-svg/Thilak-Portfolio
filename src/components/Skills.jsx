@@ -5,7 +5,7 @@ import { skills as fallbackSkills } from '../data/skillsData';
 const CATEGORY_LABELS = {
   frontend: 'Frontend Core',
   backend: 'Backend & DB',
-  ai: 'AI (Learning)',
+  ai: 'Generative AI',
   tools: 'Tools & Workflow',
   qa: 'Testing & QA',
 };
@@ -43,8 +43,8 @@ const Skills = () => {
             Tech <span className="gradient-text">Stack</span>
           </h2>
           <p className="text-secondary mx-auto mb-0" style={{ maxWidth: '520px', fontSize: '15px' }}>
-            Technologies and tools I use to design, develop, and deliver robust web interfaces.
-          </p>
+        Technologies and tools I use to design, build, and deploy full stack and AI-powered applications.
+        </p>
         </div>
 
         {/* Filter Filter Tabs */}

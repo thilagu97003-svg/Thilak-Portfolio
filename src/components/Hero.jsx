@@ -8,7 +8,7 @@ const Hero = () => {
   const audioRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(40);
+  const [duration, setDuration] = useState(52);
 
   const toggleAudio = () => {
     if (!audioRef.current) return;
@@ -88,6 +88,8 @@ const Hero = () => {
               >
                 <i className="bi bi-envelope-fill me-2"></i>Email Me
               </a>
+
+            
             </div>
 
             {/* Social Connect */}
@@ -144,7 +146,8 @@ const Hero = () => {
               {/* HTML5 Audio Element */}
               <audio 
                 ref={audioRef} 
-                src="/intro.mp3" 
+                src="/intro.wav"
+                preload="metadata" 
                 onTimeUpdate={handleTimeUpdate} 
                 onLoadedMetadata={handleLoadedMetadata}
                 onEnded={handleAudioEnd} 
@@ -182,7 +185,7 @@ const Hero = () => {
                       )}
                     </div>
                     <span className="text-secondary d-block" style={{ fontSize: '11px' }}>
-                      {isPlaying ? `${formatTime(currentTime)} / ${formatTime(duration)}` : '50 sec overview'}
+                      {isPlaying ? `${formatTime(currentTime)} / ${formatTime(duration)}` : '52 sec overview'}
                     </span>
                   </div>
                 </div>

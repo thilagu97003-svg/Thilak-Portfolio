@@ -6,6 +6,8 @@ import taskImg from "../assets/task-master.png";
 import aiCompassImg from "../assets/ai-compass.png";
 import stationeryImg from "../assets/stationery.png";
 import shoeImg from "../assets/shoe-store.png";
+import helpdeskImg from '../assets/helpdesk.png';
+import handloomImg from '../assets/handloom.png';
 
 
 export const projects = [
@@ -89,6 +91,25 @@ export const projects = [
     image: shoeImg,
     liveDemo: "https://shoe-store-frontend-rouge.vercel.app/",
     github: "https://github.com/thilagu97003-svg/Ecommerce-backend",
+    badge: "Full Stack"
+  },
+    {
+    id: 9,
+    title: "IT Helpdesk & Incident Resolution Agent",
+    description: "Agentic AI product that autonomously handles IT helpdesk queries and incident resolution using LangGraph agent workflows and MCP tool calling, backed by Retrieval-Augmented Generation.",
+    techStack: ["Python", "FastAPI", "LangGraph", "RAG", "ChromaDB", "MCP", "Docker", "React"],
+    image: helpdeskImg,
+    github: "https://github.com/thilagu97003-svg/Agentic-AI",
+    badge: "AI Full Stack"
+  },
+  {
+    id: 10,
+    title: "Handloom Crafts",
+    description: "Full stack handloom e-commerce store with a React frontend and Django backend, featuring an 'Ask AI' chatbot that answers questions about the website's products, offers and coupons.",
+    techStack: ["React", "Django", "PostgreSQL", "Groq LLM", "Cloudinary"],
+    image: handloomImg,
+    liveDemo: "https://handloom-agent.vercel.app",
+    github: "https://github.com/thilagu97003-svg/Handloom-store",
     badge: "Full Stack"
   },
 ];

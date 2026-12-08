@@ -53,3 +53,31 @@ export async function postApi(path, body) {
   if (!res.ok) throw new Error(`API ${path}: ${res.status}`);
   return res.json();
 }
+// Ask the portfolio AI. history = last few {role, content} messages for follow-up questions.
+export async function askApi(question, history = []) {
+  const controller = new AbortController();
+  // Render free tier can take ~60s to wake up, so allow a long timeout
+  const timer = setTimeout(() => controller.abort(), 75000);
+  try {
+    const res = await fetch(`${API_URL}/api/ask/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question, history }),
+      signal: controller.signal,
+    });
+    let data = {};
+    try {
+      data = await res.json();
+    } catch {
+      /* non-JSON error page */
+    }
+    if (!res.ok) {
+      const err = new Error(data.detail || 'Request failed');
+      err.status = res.status;
+      throw err;
+    }
+    return data.answer;
+  } finally {
+    clearTimeout(timer);
+  }
+}

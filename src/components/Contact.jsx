@@ -101,7 +101,7 @@ const Contact = () => {
             Contact <span className="gradient-text">Me</span>
           </h2>
           <p className="text-secondary mx-auto mb-0" style={{ maxWidth: '520px', fontSize: '15px' }}>
-            Interested in hiring or discussing frontend roles? Reach out directly through the channels below.
+            Interested in hiring or discussing full stack and AI roles? Reach out directly through the channels below.
           </p>
         </div>
 
@@ -114,7 +114,7 @@ const Contact = () => {
               href={`https://mail.google.com/mail/?view=cm&fs=1&to=${emailAddress}`}
               target="_blank"
               rel="noopener noreferrer"
-              className="p-3.5 p-md-4 rounded-4 bg-dark bg-opacity-75 border border-secondary border-opacity-25 d-flex align-items-center justify-content-between text-decoration-none shadow-sm"
+              className="p-3 p-md-4 rounded-4 bg-dark bg-opacity-75 border border-secondary border-opacity-25 d-flex align-items-center justify-content-between text-decoration-none shadow-sm"
               style={{ transition: 'all 0.3s ease', cursor: 'pointer' }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.5)';
@@ -154,7 +154,7 @@ const Contact = () => {
               href={profile.githubUrl} 
               target="_blank" 
               rel="noopener noreferrer" 
-              className="p-3.5 p-md-4 rounded-4 bg-dark bg-opacity-75 border border-secondary border-opacity-25 d-flex align-items-center justify-content-between text-decoration-none shadow-sm"
+              className="p-3 p-md-4 rounded-4 bg-dark bg-opacity-75 border border-secondary border-opacity-25 d-flex align-items-center justify-content-between text-decoration-none shadow-sm"
               style={{ transition: 'all 0.3s ease' }}
               onMouseEnter={(e) => {
                 e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.5)';
@@ -179,9 +179,45 @@ const Contact = () => {
               </div>
               <i className="bi bi-arrow-up-right text-secondary small"></i>
             </a>
+            {/* Box: LinkedIn Profile */}
+            {profile.linkedinUrl && (
+              <a
+                href={profile.linkedinUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-3 p-md-4 rounded-4 bg-dark bg-opacity-75 border border-secondary border-opacity-25 d-flex align-items-center justify-content-between text-decoration-none shadow-sm"
+                style={{ transition: 'all 0.3s ease' }}
+                onMouseEnter={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(59, 130, 246, 0.5)';
+                  e.currentTarget.style.transform = 'translateY(-2px)';
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.borderColor = 'rgba(108, 117, 125, 0.25)';
+                  e.currentTarget.style.transform = 'translateY(0)';
+                }}
+              >
+                <div className="d-flex align-items-center gap-3">
+                  <div
+                    className="rounded-circle bg-primary bg-opacity-25 text-white d-flex align-items-center justify-content-center border border-primary border-opacity-40"
+                    style={{ width: '46px', height: '46px', flexShrink: 0 }}
+                  >
+                    <i className="bi bi-linkedin fs-5 text-white"></i>
+                  </div>
+                  <div>
+                    <span className="text-secondary small d-block" style={{ fontSize: '12px' }}>LinkedIn Profile</span>
+                    <span className="text-light fw-medium small text-break">
+                      {profile.linkedinUrl
+                        .replace(/^https?:\/\/(www\.)?linkedin\.com\/in\//, '')
+                        .replace(/\/$/, '')}
+                    </span>
+                  </div>
+                </div>
+                <i className="bi bi-arrow-up-right text-secondary small"></i>
+              </a>
+            )}
 
             {/* Box 3: Preferred Work Mode */}
-            <div className="p-3.5 p-md-4 rounded-4 bg-dark bg-opacity-75 border border-secondary border-opacity-25 d-flex align-items-center gap-3 shadow-sm">
+            <div className="p-3 p-md-4 rounded-4 bg-dark bg-opacity-75 border border-secondary border-opacity-25 d-flex align-items-center gap-3 shadow-sm">
               <div 
                 className="rounded-circle bg-success bg-opacity-25 text-white d-flex align-items-center justify-content-center border border-success border-opacity-40"
                 style={{ width: '46px', height: '46px', flexShrink: 0 }}

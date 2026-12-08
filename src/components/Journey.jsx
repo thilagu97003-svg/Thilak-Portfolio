@@ -19,7 +19,7 @@ const Journey = () => {
           </span>
           <h2 className="fw-bold text-light">My Journey</h2>
           <p className="text-secondary small mx-auto" style={{ maxWidth: '520px' }}>
-            A structured path through technical instruction, quality assurance investigations, and modern web engineering.
+            A path from textile quality assurance and technical teaching to AI full stack engineering.
           </p>
         </div>
 

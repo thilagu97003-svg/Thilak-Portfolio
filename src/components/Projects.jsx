@@ -140,8 +140,7 @@ const Projects = () => {
                 Featured <span className="gradient-text">Projects</span>
               </h2>
               <p className="text-secondary mx-auto mb-0" style={{ maxWidth: '580px', fontSize: '15px' }}>
-                Real-world web applications and responsive portals built with clean frontend architecture.
-                Hover to pause, click a card for details.
+                Full stack and AI-powered applications, from e-commerce platforms to agentic AI products. Hover to pause, click a card for details.
               </p>
             </div>
           </div>
