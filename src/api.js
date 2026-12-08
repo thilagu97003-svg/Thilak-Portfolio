@@ -81,3 +81,30 @@ export async function askApi(question, history = []) {
     clearTimeout(timer);
   }
 }
+// JD Match: returns { is_jd, fit, summary, matches, gaps, projects }
+export async function jdMatchApi(jd) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 75000);
+  try {
+    const res = await fetch(`${API_URL}/api/jd-match/`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ jd }),
+      signal: controller.signal,
+    });
+    let data = {};
+    try {
+      data = await res.json();
+    } catch {
+      /* non-JSON error page */
+    }
+    if (!res.ok) {
+      const err = new Error(data.detail || 'Request failed');
+      err.status = res.status;
+      throw err;
+    }
+    return data;
+  } finally {
+    clearTimeout(timer);
+  }
+}

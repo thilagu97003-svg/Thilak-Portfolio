@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { useApi, askApi } from '../api';
+import { useApi, askApi, jdMatchApi } from '../api';
 import { profile as fallbackProfile } from '../data/profileData';
 import { skills as fallbackSkills } from '../data/skillsData';
 import { projects as fallbackProjects } from '../data/projectsData';
@@ -33,6 +33,69 @@ const renderText = (text) =>
     )
   );
 
+const MIN_JD = 80;
+const MAX_JD = 4000;
+const FIT_COLORS = { Strong: 'success', Good: 'info', Partial: 'warning', Low: 'secondary' };
+
+// Result card for the JD Match feature
+const JdResult = ({ data }) => {
+  const color = FIT_COLORS[data.fit] || 'secondary';
+  const darkText = color === 'warning' || color === 'info' ? 'text-dark' : '';
+  const heading = { fontSize: '13px', color: '#94a3b8' };
+  return (
+    <div
+      className="align-self-start text-light"
+      style={{
+        maxWidth: '95%',
+        background: 'rgba(148, 163, 184, 0.12)',
+        borderRadius: '16px 16px 16px 4px',
+        padding: '12px 14px',
+        fontSize: '14px',
+        lineHeight: 1.55,
+        overflowWrap: 'anywhere',
+      }}
+    >
+      <div className="d-flex align-items-center gap-2 mb-2">
+        <span className="fw-semibold">Job fit</span>
+        {data.fit && <span className={`badge rounded-pill bg-${color} ${darkText}`}>{data.fit}</span>}
+      </div>
+      {data.summary && <div className="mb-2">{data.summary}</div>}
+
+      {data.matches.length > 0 && (
+        <>
+          <div className="fw-semibold mt-2 mb-1" style={heading}>Where she matches</div>
+          <ul className="ps-3 mb-2">
+            {data.matches.map((m, i) => (
+              <li key={i} className="mb-1">
+                <span className="fw-medium">{m.requirement}</span>
+                {m.evidence && <span style={{ color: '#94a3b8' }}> — {m.evidence}</span>}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {data.gaps.length > 0 && (
+        <>
+          <div className="fw-semibold mt-2 mb-1" style={heading}>Gaps</div>
+          <ul className="ps-3 mb-2">
+            {data.gaps.map((g, i) => (
+              <li key={i} className="mb-1">{g}</li>
+            ))}
+          </ul>
+        </>
+      )}
+
+      {data.projects.length > 0 && (
+        <>
+          <div className="fw-semibold mt-2 mb-1" style={heading}>Relevant projects</div>
+          <div>{data.projects.join(', ')}</div>
+        </>
+      )}
+    </div>
+  );
+};
+
 const ChatbotModal = () => {
   const profile = useApi('profile', fallbackProfile);
   const skills = useApi('skills', fallbackSkills);
@@ -43,7 +106,9 @@ const ChatbotModal = () => {
   const [waking, setWaking] = useState(false);
   const [showChips, setShowChips] = useState(true);
   const [showTeaser, setShowTeaser] = useState(false);
-  const [messages, setMessages] = useState([]); // { id, role: 'user' | 'bot' | 'error', text }
+  const [messages, setMessages] = useState([]); // { id, role: 'user' | 'bot' | 'error' | 'jd', text, data }
+  const [jdMode, setJdMode] = useState(false);
+  const [jdText, setJdText] = useState('');
   const inputRef = useRef(null);
   const bodyRef = useRef(null);
   const idRef = useRef(0);
@@ -161,6 +226,50 @@ const ChatbotModal = () => {
     }
   };
 
+  // Sends a pasted job description to the JD Match endpoint
+  const runJdMatch = async () => {
+    const jd = jdText.trim();
+    if (busy || jd.length < MIN_JD) return;
+
+    setShowChips(false);
+    setJdMode(false);
+    setJdText('');
+    const preview = jd.length > 140 ? `${jd.slice(0, 140)}...` : jd;
+    addMessages({ role: 'user', text: `Match this job description:\n${preview}` });
+    setBusy(true);
+    setWaking(false);
+
+    const wakeTimer = setTimeout(() => setWaking(true), 4000);
+
+    try {
+      const result = await jdMatchApi(jd);
+      if (!result.is_jd) {
+        addMessages({
+          role: 'bot',
+          text: 'That does not look like a job description. Paste the full text of the role (responsibilities and requirements) and try again.',
+        });
+      } else {
+        addMessages({ role: 'jd', data: result });
+      }
+    } catch (err) {
+      let message;
+      if (err.status === 429) {
+        message = 'Too many requests in a short time. Please wait a minute and try again.';
+      } else if (err.status === 400) {
+        message = err.message;
+      } else if (err.status) {
+        message = `The AI assistant is unavailable right now. You can email ${profile.email} instead.`;
+      } else {
+        message = `Could not reach the server. Please try again, or email ${profile.email}.`;
+      }
+      addMessages({ role: 'error', text: message });
+    } finally {
+      clearTimeout(wakeTimer);
+      setBusy(false);
+      setWaking(false);
+    }
+  };
+
   // Answers built from portfolio data, no AI call
   const localAnswer = (cmd) => {
     switch (cmd) {
@@ -191,6 +300,8 @@ const ChatbotModal = () => {
     chatRef.current = [];
     setShowChips(true);
     setInput('');
+    setJdMode(false);
+    setJdText('');
     setTimeout(() => inputRef.current?.focus(), 0);
   };
 
@@ -277,16 +388,16 @@ const ChatbotModal = () => {
         }
         @media (max-width: 575.98px) {
           .ai-panel {
-                top: 0;
-                right: 0;
-                bottom: 0;
-                left: 0;
-                width: auto;
-                height: 100dvh;
-                max-width: 100vw;
-                border-radius: 0;
-                border: 0;
-                }
+            top: 0;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            width: auto;
+            height: 100dvh;
+            max-width: 100vw;
+            border-radius: 0;
+            border: 0;
+          }
         }
         .ai-dot { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; display: inline-block; animation: aiDot 1.1s infinite; }
         .ai-dot:nth-child(2) { animation-delay: 0.15s; }
@@ -423,6 +534,7 @@ const ChatbotModal = () => {
             )}
 
             {messages.map((m) => {
+              if (m.role === 'jd') return <JdResult key={m.id} data={m.data} />;
               if (m.role === 'user') {
                 return (
                   <div
@@ -472,7 +584,77 @@ const ChatbotModal = () => {
           </div>
 
           {/* Input */}
-            <div className="px-3 pt-2 flex-shrink-0" style={{ paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))', borderTop: '1px solid rgba(148, 163, 184, 0.2)', background: '#0b1120' }}>
+          <div
+            className="px-3 pt-2 flex-shrink-0"
+            style={{
+              paddingBottom: 'calc(12px + env(safe-area-inset-bottom, 0px))',
+              borderTop: '1px solid rgba(148, 163, 184, 0.2)',
+              background: '#0b1120',
+            }}
+          >
+            {jdMode ? (
+              <div>
+                <textarea
+                  value={jdText}
+                  onChange={(e) => setJdText(e.target.value)}
+                  maxLength={MAX_JD}
+                  rows={5}
+                  autoFocus
+                  className="ai-input w-100 text-light"
+                  style={{
+                    minWidth: 0,
+                    resize: 'none',
+                    background: '#111a2e',
+                    border: '1px solid rgba(148, 163, 184, 0.3)',
+                    borderRadius: '12px',
+                    padding: '10px 14px',
+                    fontSize: '14px',
+                  }}
+                  placeholder="Paste the job description here (responsibilities and requirements)"
+                  aria-label="Job description"
+                />
+                <div className="d-flex align-items-center justify-content-between mt-2">
+                  <span style={{ fontSize: '12px', color: jdText.length >= MAX_JD ? '#f87171' : '#64748b' }}>
+                    {jdText.length}/{MAX_JD}
+                    {jdText.length >= MAX_JD ? ' (only this much is used)' : ''}
+                  </span>
+                  <div className="d-flex gap-2">
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-outline-secondary rounded-pill"
+                      onClick={() => {
+                        setJdMode(false);
+                        setJdText('');
+                      }}
+                    >
+                      Cancel
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-sm btn-primary rounded-pill"
+                      onClick={runJdMatch}
+                      disabled={busy || jdText.trim().length < MIN_JD}
+                    >
+                      Check match
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-primary rounded-pill mb-2"
+                  style={{ fontSize: '12px' }}
+                  onClick={() => {
+                    setShowChips(false);
+                    setJdMode(true);
+                  }}
+                  disabled={busy}
+                >
+                  <i className="bi bi-briefcase me-1"></i>
+                  Match a job description
+                </button>
             <div className="d-flex align-items-center gap-2">
               <input
                 ref={inputRef}
@@ -505,6 +687,8 @@ const ChatbotModal = () => {
                 <i className="bi bi-send-fill" style={{ fontSize: '14px' }}></i>
               </button>
             </div>
+              </>
+            )}
             <div className="text-center mt-2" style={{ fontSize: '11px', color: '#64748b' }}>
               AI can make mistakes. Please verify details on the project pages.
             </div>
